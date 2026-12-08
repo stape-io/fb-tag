@@ -1,6 +1,8 @@
 homepage: 'https://stape.io/'
 documentation: 'https://github.com/stape-io/fb-tag'
 versions:
+  - sha: 20b9490a48bac43252f13e330e60e8897a47f534
+    changeNotes: Call gtmOnSuccess or gtmOnFailure exactly once.
   - sha: a8bac87c0d597c3285b8ac174ba3d0104e9b42a1
     changeNotes: Load Param Builder SDK on Magento 2 Checkout pages again.
   - sha: 7a79e383f5260c354f51dd799ea2569ae837a23c
