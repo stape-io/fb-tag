@@ -664,14 +664,18 @@ const setInWindow = require('setInWindow');
 const sha256 = require('sha256');
 const templateStorage = require('templateStorage');
 
-// Call-once methods.
-let gtmOnSuccess = () => {
-  gtmOnSuccess = () => {};
+// Call-once methods. They share one flag, so only the first call of either one reaches GTM.
+let isTagExecutionFinished = false;
+
+const gtmOnSuccess = () => {
+  if (isTagExecutionFinished) return;
+  isTagExecutionFinished = true;
   return data.gtmOnSuccess();
 };
 
-let gtmOnFailure = () => {
-  gtmOnFailure = () => {};
+const gtmOnFailure = () => {
+  if (isTagExecutionFinished) return;
+  isTagExecutionFinished = true;
   return data.gtmOnFailure();
 };
 
@@ -2139,6 +2143,11 @@ scenarios:
     mock('addConsentListener', (type, callback) => {
       consentListenerCallback = callback;
     });
+    // fbevents fails after the grant: the tag already reported success, so gtmOnFailure must not run.
+    mock('injectScript', (url, onsuccess, onfailure) => {
+      injectScriptCalls.push({ url: url });
+      if (url === 'https://connect.facebook.net/en_US/fbevents.js') onfailure();
+    });
 
     runCode(mockData);
 
@@ -2150,6 +2159,7 @@ scenarios:
 
     assertThat(injectScriptCalls.length).isEqualTo(2);
     assertThat(injectScriptCalls[0].url).isEqualTo('https://connect.facebook.net/en_US/fbevents.js');
+    assertApi('gtmOnFailure').wasNotCalled();
 
     const grantCalls = fbqCalls.filter((c) => c[0] === 'consent' && c[1] === 'grant');
     assertThat(grantCalls.length).isGreaterThan(0);
@@ -3095,6 +3105,10 @@ setup: |-
 
 
 ___NOTES___
+
+2026-12-08 - Change Notes:
+  - Report the tag's result to GTM exactly once: gtmOnSuccess and gtmOnFailure now share one flag, so when Google Consent Mode delays loading fbevents.js and it then fails to load, GTM no longer receives a failure after the success it already got
+  - Extend the consent listener test so fbevents.js fails to load after consent is granted
 
 2026-11-02 - Change Notes:
   - Load the Param Builder SDK on Magento 2 checkout pages again. The skip added on 2026-05-13 is removed because the SDK (version 1.3.3) no longer conflicts with RequireJS there.
