@@ -18,14 +18,18 @@ const setInWindow = require('setInWindow');
 const sha256 = require('sha256');
 const templateStorage = require('templateStorage');
 
-// Call-once methods.
-let gtmOnSuccess = () => {
-  gtmOnSuccess = () => {};
+// Call-once methods. They share one flag, so only the first call of either one reaches GTM.
+let isTagExecutionFinished = false;
+
+const gtmOnSuccess = () => {
+  if (isTagExecutionFinished) return;
+  isTagExecutionFinished = true;
   return data.gtmOnSuccess();
 };
 
-let gtmOnFailure = () => {
-  gtmOnFailure = () => {};
+const gtmOnFailure = () => {
+  if (isTagExecutionFinished) return;
+  isTagExecutionFinished = true;
   return data.gtmOnFailure();
 };
 
