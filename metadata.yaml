@@ -1,6 +1,8 @@
 homepage: 'https://stape.io/'
 documentation: 'https://github.com/stape-io/fb-tag'
 versions:
+  - sha: c2d12558abc4c0a23f225795d950889f8ca9df06
+    changeNotes: Ignore recursive Data Layer merges by default on new tags.
   - sha: 20b9490a48bac43252f13e330e60e8897a47f534
     changeNotes: Call gtmOnSuccess or gtmOnFailure exactly once.
   - sha: a8bac87c0d597c3285b8ac174ba3d0104e9b42a1
